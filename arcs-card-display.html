@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcs Court Display</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #1a1a1a;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 2.5 / 3.5;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      background-color: #2c2c2c;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Image View */
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Close ('X') Button */
+    .close-btn {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: #e63946;
+    }
+
+    /* Search View */
+    .search-container {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #4ea8de;
+    }
+
+    .results-list {
+      margin-top: 8px;
+      overflow-y: auto;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-item {
+      padding: 8px;
+      background: #383838;
+      color: #eee;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-item:hover {
+      background: #4ea8de;
+      color: #000;
+    }
+
+    .result-item img {
+      width: 24px;
+      height: 34px;
+      border-radius: 3px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-row" id="cardRow"></div>
+
+  <script>
+    const BASE_URL = "https://cardcdn.buriedgiant.com/cards/arcs/en-US/";
+
+    function buildCardSet(prefix, entries) {
+      return entries.map(([num, name]) => {
+        const code = String(num).padStart(2, "0");
+        return {
+          id: `${prefix}-${code}`,
+          name,
+          url: `${BASE_URL}${prefix}${code}.webp`
+        };
+      });
+    }
+
+    const baseCourt = [
+      [1, "Loyal Engineers"],     // BC01
+      [2, "Mining Interest"],     // BC02
+      [3, "Material Cartel"],     // BC03
+      [4, "Admin Union"],         // BC04
+      [5, "Construction Union"],  // BC05
+      [6, "Fuel Cartel"],         // BC06
+      [7, "Loyal Pilots"],        // BC07
+      [8, "Gatekeepers"],         // BC08
+      [9, "Shipping Interest"],   // BC09
+      [10,"Spacing Union"],       // BC10
+      [11,"Arms Union"],          // BC11
+      [12,"Prison Wardens"],      // BC12
+      [13,"Skirmishers"],         // BC13
+      [14,"Court Enforcers"],     // BC14
+      [15,"Loyal Marines"],       // BC15
+      [16,"Lattice Spies"],       // BC16
+      [17,"Farseers"],            // BC17
+      [18,"Secret Order"],        // BC18
+      [19,"Loyal Empaths"],       // BC19
+      [20,"Silver-Toungues"],     // BC20
+      [21,"Loyal Keepers"],       // BC21
+      [22,"Sworn Guardians"],     // BC22
+      [23,"Elder Broker"],        // BC23
+      [24,"Relic Fence"],         // BC24
+      [25,"Galactic Bards"],      // BC25
+      [26,"Mass Uprising"],       // BC26
+      [27,"Populist Demands"],    // BC27
+      [28,"Outrage Spreads"],     // BC28
+      [29,"Song of Freedom"],     // BC29
+      [30,"Guild Struggle"],      // BC30
+      [31,"Call to Action"]       // BC31
+    ];
+
+    const campaignCourt = [
+      [1, "Mining Interest"],     // CC-01
+      [2, "Construction Union"],  // CC-02
+      [3, "Gatekeepers"],         // CC-03
+      [4, "Shipping Interest"],   // CC-04
+      [5, "Skirmishers"],         // CC-05
+      [6, "Arms Union"],          // CC-06
+      [7, "Lattice Spies"],       // CC-07
+      [8, "Silver-Tongues"],      // CC-08
+      [9, "Sworn Guardians"],     // CC-09
+      [10,"Elder Broker"],        // CC-10
+      [11,"Populist Demands"],    // CC-11
+      [12,"Council Intrigue"],    // CC-12
+      [13,"Diplomatic Fiasco"],   // CC-13
+      [14,"Song of Freedom"],     // CC-14
+      [15,"Blight Looms"]         // CC-15
+    ];
+
+    const fate01Steward = [
+      [2, "Imperial Authority"],  // F1-02
+      [3, "Dealmakers"],          // F1-03
+      [5, "Council Intrigue"],    // F1-05
+      [6, "Tax Collectors"],      // F1-06
+      [7, "Hunter Squads"],       // F1-07
+      [9, "Empire Falls"],        // F1-09
+      [10,"Lesser Regent"],       // F1-10
+      [11,"Lesser Regent"],       // F1-11
+      [15,"Navy Reprisal"],       // F1-15
+      [16,"Council Insiders"],    // F1-16
+      [17,"Galactic Bards"],      // F1-17
+      [18,"Imperial Defectors"],  // F1-18
+      [19,"Imperial Defectors"],  // F1-19
+      [20,"Lesser Regent"],       // F1-20
+      [21,"Lesser Regent"]        // F1-21
+    ];
+
+    const cardDatabase = [
+      ...buildCardSet("BC", baseCourt),
+      ...buildCardSet("CC", campaignCourt),
+      ...buildCardSet("F1", fate01Steward)
+    ];
+
+    // 2. Initial state of the 4 slots (null means empty/search mode)
+    const slots = [
+      null,
+      null,
+      null,
+      null
+    ];
+
+    const cardRow = document.getElementById("cardRow");
+
+    // 3. Render function to draw all 4 slots
+    function render() {
+      cardRow.innerHTML = "";
+
+      slots.forEach((card, index) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "card";
+
+        if (card) {
+          // Render Image + 'X' Button
+          cardEl.innerHTML = `
+            <img src="${card.url}" alt="${card.name}">
+            <button class="close-btn" title="Remove card">&times;</button>
+          `;
+          cardEl.querySelector(".close-btn").onclick = () => {
+            slots[index] = null;
+            render();
+          };
+        } else {
+          // Render Search Input + Filtered Results
+          cardEl.innerHTML = `
+            <div class="search-container">
+              <input type="text" class="search-input" placeholder="Search cards..." autofocus>
+              <div class="results-list"></div>
+            </div>
+          `;
+
+          const input = cardEl.querySelector(".search-input");
+          const resultsList = cardEl.querySelector(".results-list");
+
+          const updateResults = (query = "") => {
+            const cleanQuery = query.toLowerCase().replace(/-/g, "").trim();
+
+            const filtered = cardDatabase.filter(item => {
+              const cleanName = item.name.toLowerCase();
+              const cleanId = item.id.toLowerCase().replace(/-/g, "");
+              return cleanName.includes(cleanQuery) || cleanId.includes(cleanQuery);
+            });
+
+            resultsList.innerHTML = "";
+            filtered.forEach(item => {
+              const row = document.createElement("div");
+              row.className = "result-item";
+              row.innerHTML = `<img src="${item.url}"><span><strong>${item.id}</strong> — ${item.name}</span>`;
+              row.onclick = () => {
+                slots[index] = item;
+                render();
+              };
+              resultsList.appendChild(row);
+            });
+          };
+
+          input.addEventListener("input", (e) => updateResults(e.target.value));
+          updateResults(); // Show all options initially
+          setTimeout(() => input.focus(), 0);
+        }
+
+        cardRow.appendChild(cardEl);
+      });
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
